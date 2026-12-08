@@ -1,0 +1,17 @@
+Basic Computer Programming — Final project 04
+Repeat encounters in simulated health records
+Objective
+How do the number of encounters and the time between visits vary across simulated patients?
+Dataset
+Download the 1K Sample Synthetic Patient Records CSV bundle. Use patients.csv and encounters.csv. The records describe simulated people and their healthcare encounters. Dataset and documentation
+Use Python to clean and explore the assigned data, then explain the patterns and limitations. The project scope is descriptive EDA. AI and machine-learning modeling are outside the scope.
+Required analysis
+Audit the data. Check uniqueness of each table’s Id. Join encounters.PATIENT to patients.Id and check for unmatched records. Parse START and audit missing timestamps and same-time encounters.
+Prepare the variables. Choose a fixed observation window and state which patients enter your summaries. Order visits within each patient and derive days between consecutive encounters. Report how you treat same-time visits and patients with only one encounter.
+Summarize and visualize. Tabulate patient counts, encounters per patient, and median visit gaps by encounter class or another documented grouping. Plot the encounter-count distribution, visit-gap distribution, and sample patient timelines. Show how your handling of same-time visits affects one result.
+Submission
+Submit the following three items as a group.
+A. Jupyter notebook (.ipynb). Include readable, commented code, data-loading instructions, all figures and tables, and a short interpretation after each major analysis. Verify that the notebook runs from top to bottom.
+B. Final report (PDF). Include a title page, background and objective, dataset description and citation, cleaning and variable processing, EDA results, three key findings, discussion with two limitations, and a conclusion.
+C. Presentation (.pptx). Present for 10–15 minutes per group. Explain the question, show how one data-processing decision affected a result, and present the main findings and limitations.
+Include at least one summary table and 4–6 distinct, labeled figures in the notebook. Start with the three plots specified above and add a data-quality or before-and-after figure. Report denominators where relevant. Use pandas and Matplotlib or seaborn. NumPy and Python’s re module are optional.

@@ -1,0 +1,12 @@
+[project]
+name = "repeat-encounters-eda"
+version = "0.1.0"
+description = "Descriptive EDA of repeat encounters in the Synthea 1K synthetic patient sample"
+requires-python = ">=3.10"
+dependencies = [
+    "pandas>=2.2",
+    "matplotlib>=3.8",
+    "seaborn>=0.13",
+    "jupyterlab>=4.0",
+    "nbconvert>=7.0",
+]
