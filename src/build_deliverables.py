@@ -129,35 +129,8 @@ def make_pdf():
 
 
 def make_ppt():
-    prs=Presentation()
-    prs.slide_width=Inches(13.333); prs.slide_height=Inches(7.5)
-    navy=RGBColor(22,58,95); teal=RGBColor(31,138,138); gray=RGBColor(78,91,103)
-    def box(slide,text,x,y,w,h,size=23,bold=False,color=navy):
-        sh=slide.shapes.add_textbox(Inches(x),Inches(y),Inches(w),Inches(h))
-        tf=sh.text_frame; tf.word_wrap=True; tf.text=text
-        for paragraph in tf.paragraphs:
-            for run in paragraph.runs: run.font.name="Aptos"; run.font.size=Pt(size); run.font.bold=bold; run.font.color.rgb=color
-        return sh
-    def slide(title,body="",figure=None,notes=""):
-        s=prs.slides.add_slide(prs.slide_layouts[6]); box(s,title,.65,.4,12,1,30,True)
-        if figure:
-            s.shapes.add_picture(str(FIGURES/f"figure_{figure}.png"),Inches(.8),Inches(1.55),width=Inches(7.5))
-            if body: box(s,body,8.55,1.85,3.9,4.8,20,False,gray)
-        elif body: box(s,body,.85,1.7,11.6,4.6,26,False,gray)
-        box(s,f"Basic Computer Programming  ·  Final Project 04                                        {len(prs.slides):02d}",.65,7.12,12,.3,10,False,teal)
-        if notes: s.notes_slide.notes_text_frame.text=notes
-        return s
-    slide("Repeat encounters in simulated health records","How do encounter counts and time between visits vary across synthetic patients?\n\nNovember 2021 Synthea 1K CSV · 2016–2020 main window",notes="Introduce the question and the synthetic sample. About one minute.")
-    slide("The source and cohort",f"{audit['patients']:,} patients · {audit['encounters']:,} encounter rows in source\n\n{stats['patients']:,} patients with ≥1 visit in 2016–2020\n\n{audit['post_death_rows']} post-death rows removed",notes="Explain the cohort and data cleaning. About one minute.")
-    slide("One timestamp defines one visit",f"{stats['rows']:,} encounter rows → {stats['visits']:,} visits\n\nKeep every recorded class on a merged visit.\n\nGaps use consecutive visit START times.",notes="Explain simultaneous records and class labels. About one minute.")
-    slide("Visit counts vary widely",f"Median {stats['median_visits']:.0f} visits per patient\nMiddle 50%: {stats['visit_q1']:.0f}–{stats['visit_q3']:.0f} visits",1,notes="Describe the distribution and patient denominator. About one minute.")
-    slide("Typical gap: 33 days",f"{stats['gaps']:,} consecutive visit pairs\nMedian {stats['median_gap']:.0f} days\nMiddle 50%: {stats['gap_q1']:.0f}–{stats['gap_q3']:.0f} days",2,notes="Point out the log scale and broad spread. About one minute.")
-    slide("Repeat gaps depend on class","The measure is from one visit containing a class to the next visit containing that same class.\n\nCombined-class visits contribute to each relevant class.",3,notes="Clarify why within-class gaps differ from time since any previous visit. About one and a half minutes.")
-    slide("Individual timelines show variation","Four patients selected across the visit-count distribution.\n\nExamples illustrate different rhythms; they are not estimates for the cohort.",4,notes="Show individual variation. About one minute.")
-    slide("Merging same-time rows changes a result",f"{stats['raw_zero_gaps']} zero-day row pairs disappear.\n\nMedian gap: {stats['raw_median_gap']:.1f} → {stats['median_gap']:.1f} days.",5,notes="This is the required processing-decision comparison. About one and a half minutes.")
-    slide("Ten-year sensitivity",f"2011-11-20 to 2021-11-19\n\n{sens['patients']:,} patients · {sens['visits']:,} visits\n\nMedian gap {sens['median_gap']:.1f} days\n\nLonger observation also includes simulator bursts.",notes="Describe the longer window and its limitations. About one minute.")
-    slide("Findings and limits",f"Counts have a long right tail; gaps vary by class and definition.\n\nSynthetic data cannot describe real patient behavior.\n\nUnequal observed histories and window choice affect counts and gaps.\n\nSource: Synthea November 2021 1K CSV; Walonoski et al., JAMIA 2018.",notes="Close with three findings and two limitations. About one minute.")
-    prs.save(REPORT/"Repeat_Encounters_Presentation.pptx")
+    from style_presentation import build_presentation
+    return build_presentation(REPORT, audit, stats, sens)
 
 
 if __name__ == "__main__":
