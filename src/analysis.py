@@ -8,7 +8,6 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 MAIN_START, MAIN_END = "2016-01-01", "2021-01-01"  # end exclusive
-SENS_START, SENS_END = "2011-11-20", "2021-11-20"
 
 
 def load_data():
@@ -41,6 +40,18 @@ def audit_and_clean(patients, encounters):
     return clean, audit
 
 
+def full_followup_ids(patients, start=MAIN_START, end=MAIN_END):
+    """Patients born before the window and alive throughout it.
+
+    The end is exclusive, so a death on the first day after the window
+    still allows full follow-up within the window.
+    """
+    eligible = patients["BIRTH_DT"].lt(start) & (
+        patients["DEATH_DT"].isna() | patients["DEATH_DT"].ge(end)
+    )
+    return set(patients.loc[eligible, "Id"])
+
+
 def make_window(clean, start, end):
     rows = clean.loc[clean["START_DT"].ge(start) & clean["START_DT"].lt(end)].copy()
     rows = rows.sort_values(["PATIENT", "START_DT", "Id"])
@@ -57,15 +68,36 @@ def make_window(clean, start, end):
 
 def class_gap_table(visits):
     # A combined-label visit contributes to each of its component classes.
-    exploded = visits.explode("classes").rename(columns={"classes": "class"}).copy()
+    exploded = visits.explode("classes").rename(columns={"classes": "class"}).reset_index(drop=True)
     exploded["same_class_gap_days"] = (
         exploded.groupby(["PATIENT", "class"])["START_DT"].diff().dt.total_seconds() / 86400
     )
-    return exploded.groupby("class").agg(
+    table = exploded.groupby("class").agg(
         visits=("PATIENT", "size"),
+        patients=("PATIENT", "nunique"),
         gaps=("same_class_gap_days", "count"),
+        q1_days=("same_class_gap_days", lambda s: s.quantile(.25)),
         median_days=("same_class_gap_days", "median"),
-    ).sort_values("median_days"), exploded
+        q3_days=("same_class_gap_days", lambda s: s.quantile(.75)),
+    )
+    repeat_patients = exploded.loc[exploded["same_class_gap_days"].notna()].groupby("class")["PATIENT"].nunique()
+    table["repeat_patients"] = repeat_patients.reindex(table.index, fill_value=0).astype(int)
+    columns = ["visits", "patients", "repeat_patients", "gaps", "median_days", "q1_days", "q3_days"]
+    return table[columns].sort_values("median_days"), exploded
+
+
+def gap_band_table(visits):
+    """Mutually exclusive bands covering every nonmissing consecutive-visit gap."""
+    gaps = visits["gap_days"].dropna()
+    bands = pd.cut(
+        gaps,
+        bins=[0, 1, 7, 31, 91, 366, float("inf")],
+        labels=["<1 day", "1–<7 days", "7–<31 days", "31–<91 days", "91–<366 days", "366+ days"],
+        right=False,
+        include_lowest=True,
+    )
+    counts = bands.value_counts(sort=False)
+    return pd.DataFrame({"gaps": counts, "share_pct": counts / len(gaps) * 100})
 
 
 def summary(rows, visits):

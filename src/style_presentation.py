@@ -19,7 +19,7 @@ WHITE = RGBColor(255, 255, 255)
 PALE = RGBColor(229, 240, 241)
 
 
-def build_presentation(report_dir: Path, audit: dict, stats: dict, sens: dict):
+def build_presentation(report_dir: Path, audit: dict, stats: dict, sens: dict, bands, classes):
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
     figures = report_dir / "figures"
@@ -117,34 +117,27 @@ def build_presentation(report_dir: Path, audit: dict, stats: dict, sens: dict):
     # 4–8. Evidence slides
     chart_slide(4, "Visit counts have a long right tail", 1,
                 f"Median {stats['median_visits']:.0f} visits", f"Middle 50%: {stats['visit_q1']:.0f}–{stats['visit_q3']:.0f}\nPatients: {stats['patients']:,}",
-                "Explain the patient-level count distribution and logarithmic x-axis. About one minute.")
-    chart_slide(5, "The median gap is 33 days", 2,
-                f"{stats['median_gap']:.0f} days", f"Consecutive visit pairs: {stats['gaps']:,}\nMiddle 50%: {stats['gap_q1']:.0f}–{stats['gap_q3']:.0f} days",
-                "Explain START-to-START gaps, the pair denominator and the log axis. About one minute.")
+                "Explain the patient-level count distribution. The x-axis is linear; patients with 100 or more visits are grouped in the rightmost bar and the maximum is labelled. About one minute.")
+    chart_slide(5, "Most gaps fall within one month", 2,
+                f"{stats['median_gap']:.0f}-day median",
+                f"7–<31 days: {bands.loc['7–<31 days', 'share_pct']:.1f}% of {stats['gaps']:,} gaps.\nEach bar shows a distinct interval band.",
+                "Explain the gap-length bands and the denominator of consecutive distinct-visit pairs. About one minute.")
     chart_slide(6, "Repeat gaps vary by encounter class", 3,
-                "Same class → same class", "A combined-class visit counts in each relevant class.\nThe first class visit has no gap.",
+                "Same class → same class", f"Wellness: {classes.loc['wellness', 'median_days']:.0f} days\nEmergency: {classes.loc['emergency', 'median_days']:.0f} days\nEach bar labels its gap count.",
                 "Distinguish within-class repeat gaps from time since any previous visit. About one and a half minutes.")
     chart_slide(7, "Patients have different visit rhythms", 4,
-                "Four examples", "Patients were selected across the visit-count distribution.\nThese timelines are illustrative.",
+                "Four examples", "Colors group wellness, ambulatory / outpatient, and acute care.\nExamples span the visit-count distribution.",
                 "Explain how the examples were selected and avoid treating them as representative estimates. About one minute.")
     chart_slide(8, "Merging simultaneous rows changes the median", 5,
                 f"{stats['raw_median_gap']:.1f} → {stats['median_gap']:.1f} days",
                 f"{stats['raw_zero_gaps']} zero-day row pairs disappear when simultaneous records become visits.",
                 "This is the required before-and-after processing comparison. About one and a half minutes.")
 
-    # 9. Sensitivity
-    s = base("A ten-year window checks sensitivity", 9)
-    text(s, "Same cleaning and visit rules in both periods", .72, 1.7, 11.9, .45, 20, MUTED)
-    rect(s, .7, 2.38, 5.65, 3.15, WHITE, True)
-    rect(s, 6.82, 2.38, 5.65, 3.15, WHITE, True)
-    text(s, "MAIN  /  2016–2020", 1.02, 2.69, 5.0, .38, 15, TEAL, True)
-    text(s, f"{stats['patients']:,}", 1.02, 3.19, 5.0, .83, 42, NAVY, True)
-    text(s, f"patients  •  median gap {stats['median_gap']:.1f} days", 1.02, 4.21, 5.0, .56, 20, INK)
-    text(s, "SENSITIVITY  /  2011–2021", 7.15, 2.69, 5.0, .38, 15, TEAL, True)
-    text(s, f"{sens['patients']:,}", 7.15, 3.19, 5.0, .83, 42, NAVY, True)
-    text(s, f"patients  •  median gap {sens['median_gap']:.1f} days", 7.15, 4.21, 5.0, .56, 20, INK)
-    text(s, "The longer period also includes simulator-related bursts.", .75, 5.86, 11.8, .43, 18, MUTED)
-    notes(s, "The ten-year cohort is evaluated with the same at-least-one-visit rule; it therefore differs from Nga's full-follow-up cohort. The longer window includes simulator bursts. About one minute.")
+    # 9. Sensitivity: same window, narrower cohort
+    chart_slide(9, "Full follow-up gives a similar result", 6,
+                f"{sens['median_gap']:.1f} days",
+                f"Full-follow-up cohort: {sens['patients']:,} patients.\nMain cohort: {stats['patients']:,} patients.\nSame 2016–2020 window.",
+                "The main cohort includes anyone with at least one valid 2016–2020 visit. The sensitivity cohort includes only patients born before 2016 and alive after 2020. The median gap changes from 33.0 to 31.4 days. About one minute.")
 
     # 10. Close
     s = base("Three findings and two limits", 10)
