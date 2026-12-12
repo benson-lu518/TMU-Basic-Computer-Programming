@@ -9,4 +9,6 @@ dependencies = [
     "seaborn>=0.13",
     "jupyterlab>=4.0",
     "nbconvert>=7.0",
+    "reportlab>=4.0",
+    "python-pptx>=1.0",
 ]
