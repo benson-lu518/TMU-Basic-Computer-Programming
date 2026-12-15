@@ -14,13 +14,13 @@ ORANGE = "#d87a32"
 def count_distribution(visits):
     counts = visits.groupby("PATIENT").size()
     fig, ax = plt.subplots(figsize=(8, 4.4))
-    # Use a linear axis for the common range and a separately labelled overflow bar.
+    # Use a linear axis for the common range and label the final overflow bin.
     ax.hist(counts[counts < 100], bins=np.arange(0, 105, 5), color=TEAL, edgecolor="white")
     overflow = int((counts >= 100).sum())
-    ax.bar(102.5, overflow, width=5, color=ORANGE, edgecolor="white")
+    ax.bar(102.5, overflow, width=5, color=TEAL, edgecolor="white")
     ax.set_xlim(0, 105)
-    ax.set_xticks(np.arange(0, 101, 10))
-    ax.text(.98, .92, f"Orange bar: {overflow} patients with 100+ visits\nMaximum: {counts.max()}",
+    ax.set_xticks([*range(0, 100, 10), 102.5], [*[str(x) for x in range(0, 100, 10)], "100+"])
+    ax.text(.98, .92, f"{overflow} patients with 100+ visits\nMaximum: {counts.max()}",
             transform=ax.transAxes, ha="right", va="top", fontsize=9, color=BLUE)
     ax.set(title="Visits per patient, 2016–2020", xlabel="Distinct visits per patient", ylabel=f"Patients (n={len(counts):,})")
     fig.tight_layout()
